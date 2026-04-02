@@ -1,0 +1,849 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Pro:ital,wght@0,300;0,400;1,300&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --gold: #C8963E;
+    --gold-light: #E8C06A;
+    --gold-dark: #8B6520;
+    --bg-dark: #0A0A0E;
+    --bg-mid: #12111A;
+    --bg-card: #1A1826;
+    --text-light: #EDE8D8;
+    --text-muted: #8A8070;
+    --accent-blue: #3A6EA5;
+    --accent-teal: #1A8A6E;
+    --border: rgba(200,150,62,0.25);
+  }
+
+  #quiz-root {
+    font-family: 'Crimson Pro', Georgia, serif;
+    background: var(--bg-dark);
+    color: var(--text-light);
+    min-height: 600px;
+    padding: 0;
+    position: relative;
+    overflow: hidden;
+  }
+
+  #quiz-root::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 40% at 50% 0%, rgba(200,150,62,0.08) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 60% at 10% 50%, rgba(58,110,165,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 40% at 90% 80%, rgba(26,138,110,0.06) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .content-wrap {
+    position: relative;
+    z-index: 1;
+    padding: 32px 24px 40px;
+    max-width: 720px;
+    margin: 0 auto;
+  }
+
+  .header {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+
+  .header-eyebrow {
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    letter-spacing: 4px;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    opacity: 0.8;
+  }
+
+  .header-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(22px, 5vw, 34px);
+    font-weight: 700;
+    color: var(--gold-light);
+    line-height: 1.2;
+    margin-bottom: 8px;
+  }
+
+  .header-sub {
+    font-size: 15px;
+    color: var(--text-muted);
+    font-style: italic;
+    font-weight: 300;
+  }
+
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 20px 0;
+  }
+  .divider-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold-dark), transparent);
+  }
+  .divider-diamond {
+    width: 6px; height: 6px;
+    background: var(--gold);
+    transform: rotate(45deg);
+  }
+
+  .progress-bar-wrap {
+    background: rgba(255,255,255,0.05);
+    border-radius: 2px;
+    height: 3px;
+    margin-bottom: 28px;
+    overflow: hidden;
+    border: none;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold-dark), var(--gold-light));
+    border-radius: 2px;
+    transition: width 0.5s ease;
+  }
+
+  .step-counter {
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--gold);
+    text-align: center;
+    margin-bottom: 6px;
+    opacity: 0.7;
+  }
+
+  .question-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 28px 24px;
+    margin-bottom: 20px;
+    animation: fadeSlide 0.4s ease;
+  }
+
+  @keyframes fadeSlide {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .question-icon {
+    font-size: 28px;
+    text-align: center;
+    margin-bottom: 14px;
+    display: block;
+    filter: drop-shadow(0 0 8px rgba(200,150,62,0.4));
+  }
+
+  .question-text {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(14px, 3vw, 18px);
+    font-weight: 600;
+    color: var(--text-light);
+    text-align: center;
+    line-height: 1.5;
+    margin-bottom: 22px;
+  }
+
+  .options-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  @media (max-width: 480px) {
+    .options-grid { grid-template-columns: 1fr; }
+  }
+
+  .option-btn {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(200,150,62,0.2);
+    border-radius: 6px;
+    color: var(--text-light);
+    cursor: pointer;
+    font-family: 'Crimson Pro', serif;
+    font-size: 14px;
+    line-height: 1.4;
+    padding: 14px 16px;
+    text-align: left;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .option-btn::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 2px;
+    background: var(--gold);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .option-btn:hover {
+    background: rgba(200,150,62,0.08);
+    border-color: rgba(200,150,62,0.5);
+    color: var(--gold-light);
+  }
+
+  .option-btn:hover::before { opacity: 1; }
+
+  .option-btn.selected {
+    background: rgba(200,150,62,0.12);
+    border-color: var(--gold);
+    color: var(--gold-light);
+  }
+  .option-btn.selected::before { opacity: 1; }
+
+  .option-letter {
+    display: inline-block;
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    color: var(--gold);
+    margin-right: 8px;
+    opacity: 0.7;
+  }
+
+  .nav-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 8px;
+    gap: 12px;
+  }
+
+  .btn-back {
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 4px;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    letter-spacing: 1px;
+    padding: 10px 18px;
+    transition: all 0.2s;
+  }
+  .btn-back:hover { border-color: rgba(255,255,255,0.3); color: var(--text-light); }
+
+  .btn-next {
+    background: linear-gradient(135deg, var(--gold-dark), var(--gold));
+    border: none;
+    border-radius: 4px;
+    color: #0A0A0E;
+    cursor: pointer;
+    font-family: 'Cinzel', serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    padding: 12px 28px;
+    transition: all 0.2s;
+    opacity: 0.5;
+  }
+  .btn-next.active { opacity: 1; }
+  .btn-next.active:hover { filter: brightness(1.15); }
+
+  .result-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    animation: fadeSlide 0.5s ease;
+  }
+
+  .result-banner {
+    background: linear-gradient(135deg, rgba(200,150,62,0.15), rgba(58,110,165,0.1));
+    border-bottom: 1px solid var(--border);
+    padding: 28px 24px;
+    text-align: center;
+  }
+
+  .champion-emoji {
+    font-size: 56px;
+    display: block;
+    margin-bottom: 16px;
+    filter: drop-shadow(0 0 16px rgba(200,150,62,0.5));
+  }
+
+  .champion-role-badge {
+    display: inline-block;
+    font-family: 'Cinzel', serif;
+    font-size: 9px;
+    letter-spacing: 3px;
+    color: var(--gold);
+    border: 1px solid rgba(200,150,62,0.4);
+    border-radius: 2px;
+    padding: 3px 10px;
+    margin-bottom: 10px;
+  }
+
+  .champion-name {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(24px, 6vw, 38px);
+    font-weight: 700;
+    color: var(--gold-light);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .champion-title {
+    font-size: 14px;
+    color: var(--text-muted);
+    font-style: italic;
+    font-weight: 300;
+  }
+
+  .result-body {
+    padding: 24px;
+  }
+
+  .result-section {
+    margin-bottom: 20px;
+  }
+
+  .result-label {
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--gold);
+    opacity: 0.7;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .result-text {
+    font-size: 15px;
+    color: var(--text-light);
+    line-height: 1.7;
+    font-weight: 300;
+  }
+
+  .stat-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .stat-box {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(200,150,62,0.15);
+    border-radius: 6px;
+    padding: 12px 8px;
+    text-align: center;
+  }
+
+  .stat-value {
+    font-family: 'Cinzel', serif;
+    font-size: 18px;
+    color: var(--gold-light);
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .stat-label {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .tags-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .tag {
+    background: rgba(200,150,62,0.08);
+    border: 1px solid rgba(200,150,62,0.2);
+    border-radius: 3px;
+    color: var(--gold-light);
+    font-size: 11px;
+    font-family: 'Cinzel', serif;
+    letter-spacing: 1px;
+    padding: 4px 10px;
+  }
+
+  .btn-restart {
+    width: 100%;
+    background: transparent;
+    border: 1px solid rgba(200,150,62,0.35);
+    border-radius: 4px;
+    color: var(--gold);
+    cursor: pointer;
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    letter-spacing: 2px;
+    padding: 14px;
+    transition: all 0.2s;
+    margin-top: 8px;
+  }
+  .btn-restart:hover {
+    background: rgba(200,150,62,0.08);
+    border-color: var(--gold);
+  }
+
+  .match-bar-wrap {
+    background: rgba(255,255,255,0.05);
+    border-radius: 2px;
+    height: 4px;
+    overflow: hidden;
+    margin-top: 6px;
+  }
+  .match-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold-dark), var(--gold-light));
+    border-radius: 2px;
+  }
+
+  .intro-screen {
+    text-align: center;
+    padding: 20px 0;
+    animation: fadeSlide 0.5s ease;
+  }
+
+  .intro-icon {
+    font-size: 52px;
+    display: block;
+    margin-bottom: 20px;
+    filter: drop-shadow(0 0 20px rgba(200,150,62,0.4));
+  }
+
+  .intro-desc {
+    font-size: 16px;
+    font-weight: 300;
+    font-style: italic;
+    color: var(--text-muted);
+    line-height: 1.8;
+    margin-bottom: 28px;
+    max-width: 480px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .btn-start {
+    background: linear-gradient(135deg, var(--gold-dark), var(--gold));
+    border: none;
+    border-radius: 4px;
+    color: #0A0A0E;
+    cursor: pointer;
+    font-family: 'Cinzel', serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    padding: 16px 40px;
+    transition: all 0.25s;
+  }
+  .btn-start:hover { filter: brightness(1.15); transform: translateY(-1px); }
+
+  .info-chips {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-top: 24px;
+  }
+  .info-chip {
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .chip-dot { width: 4px; height: 4px; background: var(--gold); border-radius: 50%; display: inline-block; }
+</style>
+
+<div id="quiz-root">
+  <div class="content-wrap">
+    <div class="header">
+      <div class="header-eyebrow">League of Legends</div>
+      <h1 class="header-title">Qual Campeão é Você?</h1>
+      <p class="header-sub">Descubra seu destino em Runeterra</p>
+    </div>
+    <div class="divider"><div class="divider-line"></div><div class="divider-diamond"></div><div class="divider-line"></div></div>
+    <div id="quiz-area"></div>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [
+  {
+    id: 0, icon: "⚔️",
+    text: "Como você prefere lidar com seus inimigos?",
+    options: [
+      { text: "De frente — força bruta e dominância total", tags: ["fighter","bruiser","aggressive"] },
+      { text: "Com precisão cirúrgica, de longe", tags: ["adc","marksman","ranged"] },
+      { text: "Das sombras, sem que percebam", tags: ["assassin","stealth","flanker"] },
+      { text: "Controlando o campo, ditando o ritmo", tags: ["mage","support","control"] }
+    ]
+  },
+  {
+    id: 1, icon: "🌍",
+    text: "Qual ambiente mais representa sua essência?",
+    options: [
+      { text: "Campos de batalha abertos, onde heróis nascem", tags: ["demacia","noble","fighter","honor"] },
+      { text: "Florestas antigas cheias de mistério", tags: ["nature","ionia","mage","spirit"] },
+      { text: "Cidades sombrias com segredos enterrados", tags: ["noxus","undercity","rogue","cunning"] },
+      { text: "O caos primordial — além de reinos e regras", tags: ["void","freljord","chaos","primal"] }
+    ]
+  },
+  {
+    id: 2, icon: "🧠",
+    text: "Em uma equipe, qual é o seu papel natural?",
+    options: [
+      { text: "O escudo — protejo quem está ao meu lado", tags: ["tank","support","protector","engage"] },
+      { text: "A espada — avanço e destruo os inimigos", tags: ["carry","dps","aggressive","damage"] },
+      { text: "O estrategista — leio o campo e orquestro tudo", tags: ["support","mage","control","vision"] },
+      { text: "O coringa — me adapto e surpreendo a todos", tags: ["versatile","rogue","assassin","adaptive"] }
+    ]
+  },
+  {
+    id: 3, icon: "💫",
+    text: "O que mais te move em uma partida?",
+    options: [
+      { text: "A sensação de dominar e outplayfar o oponente", tags: ["mechanical","skill","outplay","assassin","adc"] },
+      { text: "Fazer a equipe vencer, mesmo sem destaque", tags: ["support","team","selfless","engage"] },
+      { text: "Acumular poder e ser imparável no late", tags: ["scaling","carry","fighter","mage"] },
+      { text: "Pressionar, testar limites e vencer com pressão", tags: ["aggressive","bruiser","noxus","early"] }
+    ]
+  },
+  {
+    id: 4, icon: "⚡",
+    text: "Qual tipo de poder ressoa com você?",
+    options: [
+      { text: "Magia arcana — a mente como arma suprema", tags: ["mage","arcane","intelligence","range"] },
+      { text: "Força física bruta, aço e sangue", tags: ["fighter","bruiser","melee","physical"] },
+      { text: "Velocidade e agilidade — imperceptível", tags: ["assassin","speed","agile","mobile"] },
+      { text: "Conexão com a natureza ou espíritos antigos", tags: ["nature","spirit","support","magic"] }
+    ]
+  },
+  {
+    id: 5, icon: "🎭",
+    text: "Como você descreveria sua personalidade?",
+    options: [
+      { text: "Nobre, honrado, com um código inabalável", tags: ["honor","demacia","noble","fighter"] },
+      { text: "Pragmático — os fins justificam os meios", tags: ["cunning","noxus","rogue","assassin"] },
+      { text: "Misterioso, profundo, carregando segredos", tags: ["dark","mysterious","mage","ionia"] },
+      { text: "Caótico, intenso, vivendo no limite", tags: ["chaos","primal","freljord","aggressive","void"] }
+    ]
+  },
+  {
+    id: 6, icon: "🏆",
+    text: "Qual vitória parece mais satisfatória?",
+    options: [
+      { text: "Pentakill épico que decidiu o jogo", tags: ["adc","assassin","carry","mechanical"] },
+      { text: "Uma engage perfeita que virou o teamfight", tags: ["engage","tank","support","fighter"] },
+      { text: "Pressão constante que asfixiou o adversário", tags: ["bruiser","aggressive","noxus","fighter"] },
+      { text: "Uma combinação de habilidades perfeitamente executada", tags: ["mage","combo","ionia","control"] }
+    ]
+  }
+];
+
+const CHAMPIONS = [
+  {
+    name: "Jinx", title: "a Acelerada", emoji: "💥",
+    role: "Atirador", difficulty: "Médio",
+    region: "Zaun", playstyle: "Carry",
+    match: 85, matchLabel: "Carry",
+    tags: ["adc","carry","chaos","aggressive","mechanical","marksman","damage"],
+    desc: "Caótica, intensa e imparável quando atinge o potencial máximo. Jinx transforma o campo de batalha em um espetáculo de fogo e pânico — ideal para quem vive pelo caos e ama uma boa performance.",
+    tips: "Foco em posicionamento nos teamfights. Seu poder cresce com eliminações — jogue para o late game.",
+    stats: { dano: "★★★★★", mobilidade: "★★★", utilidade: "★★" }
+  },
+  {
+    name: "Yasuo", title: "o Desgraçado", emoji: "🌪️",
+    role: "Lutador / Duelista", difficulty: "Alto",
+    region: "Iônia", playstyle: "Duelista",
+    match: 90, matchLabel: "Mecânicas",
+    tags: ["mechanical","skill","outplay","fighter","mobile","carry","dps","adaptive","honor"],
+    desc: "Um vagabundo acusado injustamente, carregando a vergonha e o peso de um passado que não pode desfazer. Yasuo é para aqueles que buscam o domínio mecânico absoluto e encontram beleza no duelo perfeito.",
+    tips: "Domine o Q3 e o Last Breath. A habilidade no dash é sua melhor arma — use obstáculos constantemente.",
+    stats: { dano: "★★★★", mobilidade: "★★★★★", utilidade: "★★★" }
+  },
+  {
+    name: "Leona", title: "a Aurora Radiante", emoji: "☀️",
+    role: "Suporte / Tanque", difficulty: "Fácil",
+    region: "Demácia", playstyle: "Engage",
+    match: 88, matchLabel: "Proteção",
+    tags: ["tank","support","protector","engage","honor","demacia","noble","fighter","team","selfless"],
+    desc: "Guerreira consagrada pelo sol, Leona é a vanguarda inabalável. Ela não apenas protege — ela inicia, controla e inspira. Perfeita para quem ama estar na linha de frente, absorvendo o impacto e virando teamfights.",
+    tips: "Combine E + Q + R para o engage ideal. Use W antes de tomar dano pesado. Coordene com seu ADC.",
+    stats: { dano: "★★★", mobilidade: "★★", utilidade: "★★★★★" }
+  },
+  {
+    name: "Lux", title: "a Dama Luminosa", emoji: "✨",
+    role: "Maga / Suporte", difficulty: "Médio",
+    region: "Demácia", playstyle: "Controle",
+    match: 86, matchLabel: "Controle",
+    tags: ["mage","arcane","intelligence","range","support","control","vision","combo","noble","honor"],
+    desc: "Uma nobre de Demácia que esconde um poder mágico extraordinário. Lux combina elegância e destruição, controlando o campo com precisão. Para mentes estratégicas que adoram acertar skill shots e dictar o ritmo.",
+    tips: "Q bind + E + R é seu combo principal. Mantenha visão com E. No nível 6, ameace constantemente com o ultimate.",
+    stats: { dano: "★★★★", mobilidade: "★★", utilidade: "★★★★" }
+  },
+  {
+    name: "Zed", title: "o Mestre das Sombras", emoji: "🌑",
+    role: "Assassino", difficulty: "Alto",
+    region: "Noxus/Iônia", playstyle: "Assassino",
+    match: 91, matchLabel: "Assassino",
+    tags: ["assassin","stealth","flanker","speed","agile","cunning","rogue","dark","mysterious","mechanical","outplay"],
+    desc: "Mestre das sombras e das lâminas, Zed age onde a luz não alcança. Para jogadores que vivem pela precisão, pelo outplay e pela satisfação de eliminar o carry inimigo antes que perceba o perigo.",
+    tips: "R + W (trás) + E + Q + W (swap) é o combo padrão. Use sombras para escapar após o assassinato.",
+    stats: { dano: "★★★★★", mobilidade: "★★★★", utilidade: "★★" }
+  },
+  {
+    name: "Garen", title: "a Força de Demácia", emoji: "🛡️",
+    role: "Lutador / Tanque", difficulty: "Fácil",
+    region: "Demácia", playstyle: "Bruiser",
+    match: 84, matchLabel: "Bruiser",
+    tags: ["fighter","bruiser","melee","physical","honor","demacia","noble","tank","aggressive","early","scaling"],
+    desc: "O paladino inabalável de Demácia. Simples de executar, devastador quando afrente. Garen é para quem quer aprender o mapa, o macro e pressionar sem se preocupar com combos complexos.",
+    tips: "Q para silence + E para dano + R para executar. Reconstrua HP entre os trades com a passiva.",
+    stats: { dano: "★★★★", mobilidade: "★★★", utilidade: "★★★" }
+  },
+  {
+    name: "Ahri", title: "a Feiticeira da Raposa", emoji: "🦊",
+    role: "Maga / Assassina", difficulty: "Médio",
+    region: "Iônia", playstyle: "Carry Mágico",
+    match: 89, matchLabel: "Maga Assassina",
+    tags: ["mage","arcane","mobile","assassin","ionia","spirit","nature","mysterious","dark","carry","combo","adaptive"],
+    desc: "Ahri captura corações — e então os devora. Uma maga de alta mobilidade que combina encantamento e carnificina. Para quem ama o mid lane, macetes de posicionamento e a dança entre o perigo e a segurança.",
+    tips: "Q vai e volta — posicione para acertar duas vezes. R tem 3 cargas — use para perseguir ou escapar.",
+    stats: { dano: "★★★★", mobilidade: "★★★★★", utilidade: "★★★" }
+  },
+  {
+    name: "Darius", title: "a Mão de Noxus", emoji: "🪓",
+    role: "Lutador", difficulty: "Médio",
+    region: "Noxus", playstyle: "Bruiser Dominante",
+    match: 87, matchLabel: "Dominador",
+    tags: ["fighter","bruiser","aggressive","noxus","cunning","early","physical","melee","damage","carry"],
+    desc: "Darius não vence batalhas — ele domina guerras. Implacável, brutal, construído para o top lane. Ideal para quem quer pressionar constantemente, acumular stacks de Hemorragia e julgar os inimigos com o Noxian Guillotine.",
+    tips: "Borda do Q dá mais dano. Maxime Q primeiro. Com 5 stacks, R reseta — persiga sem hesitar.",
+    stats: { dano: "★★★★★", mobilidade: "★★", utilidade: "★★★" }
+  },
+  {
+    name: "Thresh", title: "o Guardião das Correntes", emoji: "⛓️",
+    role: "Suporte", difficulty: "Alto",
+    region: "Costa das Sombras", playstyle: "Engajador / Protetor",
+    match: 92, matchLabel: "Suporte Mecânico",
+    tags: ["support","engage","control","protector","team","selfless","cunning","dark","mysterious","adaptive","vision"],
+    desc: "Thresh é o suporte que transforma partidas. Cada hook é uma história, cada lantern é uma vida salva. Para mentes estratégicas que encontram satisfação em criar jogadas, salvar aliados e prender inimigos com precisão cirúrgica.",
+    tips: "Q (hook) + E (flay) + R (box) é o combo de engage. Mantenha lanterns para salvar aliados. Colete almas para escudo.",
+    stats: { dano: "★★★", mobilidade: "★★★", utilidade: "★★★★★" }
+  },
+  {
+    name: "Nasus", title: "o Curador das Areias", emoji: "🐺",
+    role: "Lutador / Tanque", difficulty: "Fácil",
+    region: "Shurima", playstyle: "Scaling",
+    match: 83, matchLabel: "Paciência",
+    tags: ["scaling","carry","fighter","primal","chaos","nature","spirit","tank","melee","physical"],
+    desc: "Nasus não tem pressa — ele é eterno. Cada Siphoning Strike empilhada é um passo para a inevitabilidade. Para jogadores que apreciam o processo, o crescimento e a satisfação de se tornarem imparáveis no late game.",
+    tips: "Farm Q em tudo que puder. Com 400+ stacks, Nasus vira uma força da natureza. Ative W nos carries inimigos.",
+    stats: { dano: "★★★★★", mobilidade: "★★", utilidade: "★★★" }
+  }
+];
+
+let state = {
+  phase: "intro",
+  step: 0,
+  answers: [],
+  selected: null
+};
+
+function collectTags(answers) {
+  const counts = {};
+  answers.forEach(ans => {
+    ans.tags.forEach(t => { counts[t] = (counts[t] || 0) + 1; });
+  });
+  return counts;
+}
+
+function scoreChampion(champ, tagCounts) {
+  let score = 0;
+  champ.tags.forEach(t => { if (tagCounts[t]) score += tagCounts[t]; });
+  return score;
+}
+
+function getBestChampion(answers) {
+  const tagCounts = collectTags(answers);
+  let best = null, bestScore = -1;
+  CHAMPIONS.forEach(c => {
+    const s = scoreChampion(c, tagCounts);
+    if (s > bestScore) { bestScore = s; best = c; }
+  });
+  return best;
+}
+
+function renderIntro() {
+  return `
+    <div class="intro-screen">
+      <span class="intro-icon">⚔️</span>
+      <h2 style="font-family:'Cinzel',serif; font-size:20px; color:var(--gold-light); margin-bottom:14px; font-weight:600;">
+        O Oráculo de Runeterra
+      </h2>
+      <p class="intro-desc">
+        Nas brumas de Runeterra, cada invocador carrega dentro de si a essência de um campeão.
+        Responda com honestidade — e os pergaminhos antigos revelarão quem você verdadeiramente é.
+      </p>
+      <button class="btn-start" onclick="startQuiz()">REVELAR MEU DESTINO</button>
+      <div class="info-chips">
+        <span class="info-chip"><span class="chip-dot"></span>7 Perguntas</span>
+        <span class="info-chip"><span class="chip-dot"></span>10+ Campeões</span>
+        <span class="info-chip"><span class="chip-dot"></span>~2 Minutos</span>
+      </div>
+    </div>
+  `;
+}
+
+function renderQuestion(step, selected) {
+  const q = QUESTIONS[step];
+  const total = QUESTIONS.length;
+  const pct = Math.round((step / total) * 100);
+  const letters = ['A','B','C','D'];
+  return `
+    <div class="step-counter">PERGUNTA ${step+1} DE ${total}</div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" style="width:${pct}%"></div>
+    </div>
+    <div class="question-card">
+      <span class="question-icon">${q.icon}</span>
+      <div class="question-text">${q.text}</div>
+      <div class="options-grid">
+        ${q.options.map((o, i) => `
+          <button class="option-btn${selected===i?' selected':''}" onclick="selectOption(${i})">
+            <span class="option-letter">${letters[i]}</span>${o.text}
+          </button>
+        `).join('')}
+      </div>
+    </div>
+    <div class="nav-row">
+      ${step > 0 ? `<button class="btn-back" onclick="goBack()">← VOLTAR</button>` : `<span></span>`}
+      <button class="btn-next${selected!==null?' active':''}" onclick="goNext()" ${selected===null?'disabled':''}>
+        ${step===total-1?'REVELAR CAMPEÃO':'PRÓXIMA →'}
+      </button>
+    </div>
+  `;
+}
+
+function renderResult(champ) {
+  const pct = champ.match;
+  return `
+    <div class="result-card">
+      <div class="result-banner">
+        <span class="champion-emoji">${champ.emoji}</span>
+        <div class="champion-role-badge">${champ.role.toUpperCase()} • ${champ.region.toUpperCase()}</div>
+        <div class="champion-name">${champ.name}</div>
+        <div class="champion-title">${champ.title}</div>
+      </div>
+      <div class="result-body">
+        <div class="stat-row">
+          <div class="stat-box">
+            <span class="stat-value">${pct}%</span>
+            <span class="stat-label">Compatibilidade</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-value" style="font-size:14px;">${champ.playstyle}</span>
+            <span class="stat-label">Estilo</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-value" style="font-size:14px;">${champ.difficulty}</span>
+            <span class="stat-label">Dificuldade</span>
+          </div>
+        </div>
+        <div class="match-bar-wrap" style="margin-bottom:20px;">
+          <div class="match-bar-fill" style="width:${pct}%"></div>
+        </div>
+        <div class="result-section">
+          <div class="result-label">Sobre este campeão</div>
+          <div class="result-text">${champ.desc}</div>
+        </div>
+        <div class="divider" style="margin:16px 0;"><div class="divider-line"></div><div class="divider-diamond"></div><div class="divider-line"></div></div>
+        <div class="result-section">
+          <div class="result-label">Dica de invocador</div>
+          <div class="result-text">${champ.tips}</div>
+        </div>
+        <div class="result-section">
+          <div class="result-label">Atributos</div>
+          <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:8px; font-size:13px; color:var(--text-muted);">
+            <div>Dano<br><span style="color:var(--gold-light);">${champ.stats.dano}</span></div>
+            <div>Mobilidade<br><span style="color:var(--gold-light);">${champ.stats.mobilidade}</span></div>
+            <div>Utilidade<br><span style="color:var(--gold-light);">${champ.stats.utilidade}</span></div>
+          </div>
+        </div>
+        <div class="result-section">
+          <div class="result-label">Tags de jogo</div>
+          <div class="tags-row">
+            ${champ.tags.slice(0,5).map(t=>`<span class="tag">${t}</span>`).join('')}
+          </div>
+        </div>
+        <button class="btn-restart" onclick="restartQuiz()">↺ TENTAR NOVAMENTE</button>
+      </div>
+    </div>
+  `;
+}
+
+function render() {
+  const area = document.getElementById('quiz-area');
+  if (state.phase === 'intro') {
+    area.innerHTML = renderIntro();
+  } else if (state.phase === 'quiz') {
+    area.innerHTML = renderQuestion(state.step, state.selected);
+  } else if (state.phase === 'result') {
+    const champ = getBestChampion(state.answers);
+    area.innerHTML = renderResult(champ);
+  }
+}
+
+function startQuiz() {
+  state = { phase: 'quiz', step: 0, answers: [], selected: null };
+  render();
+}
+
+function selectOption(i) {
+  state.selected = i;
+  render();
+}
+
+function goNext() {
+  if (state.selected === null) return;
+  const q = QUESTIONS[state.step];
+  state.answers[state.step] = q.options[state.selected];
+  if (state.step < QUESTIONS.length - 1) {
+    state.step++;
+    state.selected = state.answers[state.step] ? QUESTIONS[state.step].options.indexOf(state.answers[state.step]) : null;
+    // Actually, track by index
+    state.selected = state._savedSelections ? (state._savedSelections[state.step] ?? null) : null;
+    render();
+  } else {
+    state.phase = 'result';
+    render();
+  }
+}
+
+function goBack() {
+  if (state.step > 0) {
+    state.step--;
+    // Restore previous selection
+    const prevAns = state.answers[state.step];
+    const q = QUESTIONS[state.step];
+    state.selected = prevAns ? q.options.findIndex(o => o.text === prevAns.text) : null;
+    render();
+  }
+}
+
+function restartQuiz() {
+  state = { phase: 'intro', step: 0, answers: [], selected: null };
+  render();
+}
+
+render();
+</script>
